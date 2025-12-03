@@ -2,7 +2,7 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Factories\HasFactory; // ✅ add this
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
 class Student extends Model
@@ -13,6 +13,7 @@ class Student extends Model
         'student_number',
         'first_name',
         'last_name',
+        
         'dob',
         'gender',
         'photo',
@@ -25,5 +26,3 @@ class Student extends Model
                     ->withTimestamps();
     }
 }
-
-

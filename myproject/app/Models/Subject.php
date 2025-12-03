@@ -2,21 +2,17 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
 class Subject extends Model
 {
     use HasFactory;
 
-    protected $fillable = ['name','code','course_id'];
+    protected $fillable = ['name', 'code'];
 
     public function students()
     {
-        return $this->belongsToMany(Student::class, 'student_subjs')->withPivot('grade')->withTimestamps();
-    }
-
-    public function course()
-    {
-        return $this->belongsTo(Course::class);
+        return $this->belongsToMany(Student::class, 'student_subject');
     }
 }

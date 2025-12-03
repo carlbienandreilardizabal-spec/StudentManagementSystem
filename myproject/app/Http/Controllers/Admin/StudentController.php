@@ -4,18 +4,21 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Student;
+use App\Models\Subject;
+use Illuminate\Http\Request;
 use App\Http\Requests\StoreStudentRequest;
 use App\Http\Requests\UpdateStudentRequest;
 
 class StudentController extends Controller
 {
     /**
-     * Display a listing of the students.
+     * Display a listing of students.
      */
     public function index()
     {
-        $students = Student::latest()->paginate(10); // paginate 10 per page
-        return view('admin.students.index', compact('students'));
+        $students = Student::with('subjects')->latest()->paginate(10);
+        $subjects = Subject::all(); // all available subjects
+        return view('students.index', compact('students', 'subjects'));
     }
 
     /**
@@ -23,7 +26,8 @@ class StudentController extends Controller
      */
     public function create()
     {
-        return view('admin.students.create');
+        $subjects = Subject::all();
+        return view('students.create', compact('subjects'));
     }
 
     /**
@@ -45,19 +49,12 @@ class StudentController extends Controller
     }
 
     /**
-     * Display the specified student.
-     */
-    public function show(Student $student)
-    {
-        return view('admin.students.show', compact('student'));
-    }
-
-    /**
      * Show the form for editing the specified student.
      */
     public function edit(Student $student)
     {
-        return view('admin.students.edit', compact('student'));
+        $subjects = Subject::all();
+        return view('students.edit', compact('student', 'subjects'));
     }
 
     /**
@@ -69,6 +66,9 @@ class StudentController extends Controller
 
         // Handle file upload
         if ($request->hasFile('photo')) {
+            if ($student->photo) {
+                \Storage::disk('public')->delete($student->photo);
+            }
             $data['photo'] = $request->file('photo')->store('students', 'public');
         }
 
@@ -83,7 +83,6 @@ class StudentController extends Controller
      */
     public function destroy(Student $student)
     {
-        // Optional: delete the student photo from storage
         if ($student->photo) {
             \Storage::disk('public')->delete($student->photo);
         }
@@ -92,5 +91,33 @@ class StudentController extends Controller
 
         return redirect()->route('admin.students.index')
                          ->with('success', 'Student deleted successfully.');
+    }
+
+    /**
+     * Enroll a student in a subject.
+     */
+    public function enroll(Request $request, Student $student)
+    {
+        $request->validate([
+            'subject_id' => 'required|exists:subjects,id',
+        ]);
+
+        $student->subjects()->syncWithoutDetaching($request->subject_id);
+
+        return redirect()->back()->with('success', 'Student enrolled successfully.');
+    }
+
+    /**
+     * Drop a subject from a student.
+     */
+    public function drop(Request $request, Student $student)
+    {
+        $request->validate([
+            'subject_id' => 'required|exists:subjects,id',
+        ]);
+
+        $student->subjects()->detach($request->subject_id);
+
+        return redirect()->back()->with('success', 'Subject dropped successfully.');
     }
 }

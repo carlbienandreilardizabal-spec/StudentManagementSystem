@@ -27,7 +27,14 @@ Route::middleware('auth')->group(function () {
 
 // Admin routes for managing the SMS
 Route::prefix('admin')->name('admin.')->middleware(['auth'])->group(function () {
+    // Students
     Route::resource('students', StudentController::class);
+    
+    // Enroll/Drop subjects for students
+    Route::post('students/{student}/enroll', [StudentController::class, 'enroll'])->name('students.enroll');
+    Route::post('students/{student}/drop', [StudentController::class, 'drop'])->name('students.drop');
+
+    // Other resources
     Route::resource('courses', CourseController::class);
     Route::resource('subjects', SubjectController::class);
     Route::resource('student-subjs', StudentSubjController::class);

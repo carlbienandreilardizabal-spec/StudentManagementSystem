@@ -11,18 +11,23 @@ class StoreStudentRequest extends FormRequest
      */
     public function authorize(): bool
     {
-        return false;
+        // Allow any authenticated user to make this request
+        return true;
     }
 
     /**
      * Get the validation rules that apply to the request.
-     *
-     * @return array<string, \Illuminate\Contracts\Validation\ValidationRule|array<mixed>|string>
      */
-    public function rules(): array
-    {
-        return [
-            //
-        ];
-    }
+   public function rules(): array
+{
+    return [
+        'student_number' => 'required|string|max:20|unique:students,student_number',
+        'first_name'     => 'required|string|max:255',
+        'last_name'      => 'required|string|max:255',
+        'dob'            => 'required|date',
+        'gender'         => 'required|in:male,female,other',
+        'photo'          => 'nullable|image|max:2048',
+    ];
+}
+
 }
